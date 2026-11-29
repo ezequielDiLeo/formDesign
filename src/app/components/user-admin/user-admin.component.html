@@ -1,0 +1,176 @@
+<main class="users-page">
+  <header class="users-header">
+    <div>
+      <p class="eyebrow">FORMFLOW <span>/</span> ADMINISTRACIÓN</p>
+      <h1>Gestión de usuarios</h1>
+      <p>Administra las cuentas registradas, asigna roles de acceso o suspende usuarios.</p>
+    </div>
+
+    <div class="header-stats">
+      <span class="count-pill">
+        <mat-icon>group</mat-icon>
+        {{ users().length }} {{ users().length === 1 ? 'usuario' : 'usuarios' }}
+      </span>
+    </div>
+  </header>
+
+  <section class="toolbar-card">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search-field">
+      <mat-label>Buscar por nombre o correo</mat-label>
+      <mat-icon matPrefix>search</mat-icon>
+      <input
+        matInput
+        type="search"
+        [ngModel]="filter()"
+        (ngModelChange)="onFilterChange($event)"
+        placeholder="Ej. maria@empresa.com"
+      />
+      @if (filter()) {
+        <button mat-icon-button matSuffix type="button" aria-label="Limpiar búsqueda" (click)="clearFilter()">
+          <mat-icon>close</mat-icon>
+        </button>
+      }
+    </mat-form-field>
+
+    <button mat-stroked-button type="button" (click)="loadUsers()" [disabled]="loading()">
+      <mat-icon>refresh</mat-icon>
+      Actualizar
+    </button>
+  </section>
+
+  @if (loading()) {
+    <div class="state-card" role="status">Cargando usuarios registrados…</div>
+  } @else if (users().length === 0) {
+    <div class="state-card">
+      <mat-icon>person_search</mat-icon>
+      <p>No se encontraron usuarios con ese criterio.</p>
+    </div>
+  } @else {
+    <section class="table-card">
+      <div class="table-scroll">
+        <table class="users-table">
+          <thead>
+            <tr>
+              <th>Usuario</th>
+              <th>Rol</th>
+              <th>Estado</th>
+              <th>Accesos</th>
+              <th>Último ingreso / Origen</th>
+              <th class="actions-col">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (user of users(); track user.id) {
+              <tr [class.inactive-row]="!user.active">
+                <td>
+                  <div class="user-cell">
+                    <span class="user-avatar">{{ initials(user.name) }}</span>
+                    <div class="user-meta">
+                      <strong>
+                        {{ user.name }}
+                        @if (isSelf(user)) {
+                          <span class="self-tag">Tú</span>
+                        }
+                      </strong>
+                      <span>{{ user.email }}</span>
+                    </div>
+                  </div>
+                </td>
+
+                <td>
+                  <span class="badge" [class.badge-admin]="user.role === 'ADMIN'" [class.badge-user]="user.role === 'USER'">
+                    <mat-icon>{{ user.role === 'ADMIN' ? 'verified_user' : 'person' }}</mat-icon>
+                    {{ user.role === 'ADMIN' ? 'Admin' : 'Usuario' }}
+                  </span>
+                </td>
+
+                <td>
+                  <span class="status-dot" [class.active]="user.active" [class.suspended]="!user.active">
+                    {{ user.active ? 'Activo' : 'Suspendido' }}
+                  </span>
+                </td>
+
+                <td>
+                  <span class="login-count-pill">
+                    {{ user.loginCount }} {{ user.loginCount === 1 ? 'vez' : 'veces' }}
+                  </span>
+                </td>
+
+                <td class="origin-cell">
+                  @if (user.lastLoginAt) {
+                    <div class="origin-main">
+                      <strong>{{ user.lastLoginAt | date:'dd/MM/yyyy HH:mm' }}</strong>
+                      <span>{{ user.lastLoginLocation }}</span>
+                    </div>
+                    <small class="origin-sub">
+                      {{ user.lastLoginDevice }} · {{ user.lastLoginIp }}
+                    </small>
+                  } @else {
+                    <span class="never-logged">Sin ingresos aún</span>
+                  }
+                </td>
+
+                <td class="actions-col">
+                  <div class="row-actions">
+                    <button
+                      mat-icon-button
+                      type="button"
+                      [disabled]="isSelf(user) || updatingId() === user.id"
+                      [matTooltip]="isSelf(user) ? 'No puedes cambiar tu propio rol' : (user.role === 'ADMIN' ? 'Pasar a Usuario' : 'Hacer Admin')"
+                      (click)="toggleRole(user)"
+                    >
+                      <mat-icon>{{ user.role === 'ADMIN' ? 'person_remove' : 'admin_panel_settings' }}</mat-icon>
+                    </button>
+
+                    <button
+                      mat-icon-button
+                      type="button"
+                      [disabled]="isSelf(user) || updatingId() === user.id"
+                      [matTooltip]="isSelf(user) ? 'No puedes suspender tu cuenta' : (user.active ? 'Suspender acceso' : 'Reactivar acceso')"
+                      (click)="toggleActive(user)"
+                    >
+                      <mat-icon>{{ user.active ? 'block' : 'check_circle' }}</mat-icon>
+                    </button>
+
+                    <button
+                      mat-icon-button
+                      type="button"
+                      class="danger-btn"
+                      [disabled]="isSelf(user) || updatingId() === user.id"
+                      [matTooltip]="isSelf(user) ? 'No puedes eliminar tu cuenta' : 'Eliminar usuario'"
+                      (click)="userToDelete.set(user)"
+                    >
+                      <mat-icon>delete_outline</mat-icon>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
+
+  @if (userToDelete(); as target) {
+    <div class="dialog-backdrop" (click)="userToDelete.set(null)">
+      <section
+        class="confirm-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="delete-user-title"
+        (click)="$event.stopPropagation()"
+      >
+        <span class="dialog-icon danger"><mat-icon>warning</mat-icon></span>
+        <h2 id="delete-user-title">¿Eliminar a {{ target.name }}?</h2>
+        <p>Se borrará permanentemente la cuenta <strong>{{ target.email }}</strong> y se cerrarán todas sus sesiones. Esta acción no se puede deshacer.</p>
+        <div class="dialog-actions">
+          <button mat-button type="button" [disabled]="deleting()" (click)="userToDelete.set(null)">Cancelar</button>
+          <button mat-flat-button color="warn" type="button" [disabled]="deleting()" (click)="confirmDelete()">
+            {{ deleting() ? 'Eliminando…' : 'Eliminar usuario' }}
+          </button>
+        </div>
+      </section>
+    </div>
+  }
+</main>

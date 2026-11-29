@@ -1,0 +1,137 @@
+<main class="calculation-editor-page">
+  <header class="editor-header">
+    <button mat-stroked-button routerLink="/calculos">
+      <mat-icon>arrow_back</mat-icon>
+      Cálculos
+    </button>
+  </header>
+
+  <section class="editor-intro">
+    <p class="eyebrow">FORMFLOW <span>/</span> DISEÑADOR DE CÁLCULOS</p>
+    <h1>{{ calculationId() ? 'Editar cálculo' : 'Nuevo cálculo' }}</h1>
+    <p>Define variables numéricas y una fórmula segura que puedas ejecutar o conectar a formularios.</p>
+  </section>
+
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" />
+  } @else {
+    <form class="editor-card" [formGroup]="form" (ngSubmit)="save()">
+      <div class="field-grid">
+        <mat-form-field appearance="outline">
+          <mat-label>Nombre del cálculo</mat-label>
+          <input matInput formControlName="name" maxlength="100" />
+          @if (form.controls.name.hasError('required') && form.controls.name.touched) {
+            <mat-error>El nombre es obligatorio.</mat-error>
+          }
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Descripción</mat-label>
+          <input matInput formControlName="description" maxlength="500" />
+        </mat-form-field>
+      </div>
+
+      <section class="inputs-section" formArrayName="parameters">
+        <div class="section-heading">
+          <div>
+            <h2>Entradas numéricas</h2>
+            <p>Usa el nombre de variable en la expresión (por ejemplo, <code>precio</code>).</p>
+          </div>
+          <button mat-stroked-button type="button" (click)="addInput()">
+            <mat-icon>add</mat-icon>
+            Agregar entrada
+          </button>
+        </div>
+
+        @for (input of parameters.controls; track $index; let index = $index) {
+          <div class="input-row" [formGroupName]="index">
+            <mat-form-field appearance="outline">
+              <mat-label>Variable</mat-label>
+              <input matInput formControlName="name" placeholder="por ejemplo, precio" />
+              @if (input.controls.name.hasError('pattern') && input.controls.name.touched) {
+                <mat-error>Usa letras, números y guion bajo; comienza con letra o guion bajo.</mat-error>
+              }
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Etiqueta visible</mat-label>
+              <input matInput formControlName="label" placeholder="Precio" />
+            </mat-form-field>
+            <button
+              mat-icon-button
+              type="button"
+              aria-label="Quitar entrada"
+              matTooltip="Quitar entrada"
+              (click)="removeInput(index)"
+            >
+              <mat-icon>delete</mat-icon>
+            </button>
+          </div>
+        }
+      </section>
+
+      <div class="formula-grid">
+        <mat-form-field appearance="outline" class="formula-field">
+          <mat-label>Fórmula</mat-label>
+          <textarea
+            matInput
+            formControlName="formula"
+            rows="3"
+            placeholder="precio * cantidad"
+          ></textarea>
+          <mat-hint>Operadores: +, -, *, /, ^ y paréntesis. No se ejecuta JavaScript.</mat-hint>
+          @if (form.controls.formula.hasError('required') && form.controls.formula.touched) {
+            <mat-error>La fórmula es obligatoria.</mat-error>
+          }
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Nombre de salida</mat-label>
+          <input matInput formControlName="outputName" placeholder="resultado" />
+          @if (form.controls.outputName.hasError('pattern') && form.controls.outputName.touched) {
+            <mat-error>Debe ser un identificador válido.</mat-error>
+          }
+        </mat-form-field>
+      </div>
+
+      <section class="test-section">
+        <div class="section-heading">
+          <div>
+            <h2>Probar cálculo</h2>
+            <p>Ingresa valores de ejemplo y ejecuta la fórmula antes de guardar.</p>
+          </div>
+          <button mat-stroked-button type="button" [disabled]="testing()" (click)="test()">
+            <mat-icon>play_arrow</mat-icon>
+            {{ testing() ? 'Ejecutando…' : 'Ejecutar' }}
+          </button>
+        </div>
+
+        <div class="test-inputs">
+          @for (input of parameters.controls; track $index; let index = $index) {
+            <mat-form-field appearance="outline">
+              <mat-label>{{ input.controls.label.value }}</mat-label>
+              <input
+                matInput
+                type="number"
+                [value]="testValues()[index]"
+                (input)="setTestValue(index, $event)"
+              />
+            </mat-form-field>
+          }
+        </div>
+
+        @if (result() !== null) {
+          <div class="result-output" role="status">
+            <span>{{ form.controls.outputName.value }}</span>
+            <strong>{{ result() }}</strong>
+          </div>
+        }
+      </section>
+
+      <footer class="editor-actions">
+        <a mat-button routerLink="/calculos">Cancelar</a>
+        <button mat-flat-button color="primary" type="submit" [disabled]="saving()">
+          <mat-icon>save</mat-icon>
+          {{ saving() ? 'Guardando…' : 'Guardar cálculo' }}
+        </button>
+      </footer>
+    </form>
+  }
+</main>

@@ -1,0 +1,228 @@
+<main class="settings-page">
+  <header class="settings-header">
+    <div>
+      <p class="eyebrow">FORMFLOW <span>/</span> CONFIGURACIÓN</p>
+      <h1>Configuración</h1>
+      <p>Administra tu espacio de trabajo, tus preferencias y la seguridad de tu cuenta.</p>
+    </div>
+    <div class="header-actions">
+      <button mat-button type="button" (click)="discard()" [disabled]="!form.dirty || saving()">
+        Descartar
+      </button>
+      <button mat-flat-button color="primary" type="button" (click)="save()" [disabled]="!form.dirty || form.invalid || saving()">
+        <mat-icon>save</mat-icon>
+        {{ saving() ? 'Guardando…' : 'Guardar cambios' }}
+      </button>
+    </div>
+  </header>
+
+  @if (storageError()) {
+    <div class="storage-notice" role="alert">
+      <mat-icon>warning</mat-icon>
+      <span>No se pudo leer la configuración guardada: {{ storageError() }}. Al guardar, se reemplazará por una configuración nueva.</span>
+    </div>
+  }
+
+  @if (loading()) {
+    <div class="loading-card" role="status">Cargando la configuración de tu cuenta…</div>
+  } @else {
+    <section class="settings-shell">
+      <nav class="settings-tabs" role="tablist" aria-label="Secciones de configuración">
+        <button role="tab" id="tab-profile" [attr.aria-selected]="activeTab() === 'profile'" (click)="selectTab('profile')">
+          <mat-icon>person</mat-icon>
+          <span>Perfil y espacio</span>
+        </button>
+        <button role="tab" id="tab-editor" [attr.aria-selected]="activeTab() === 'editor'" (click)="selectTab('editor')">
+          <mat-icon>tune</mat-icon>
+          <span>Preferencias del editor</span>
+        </button>
+        <button role="tab" id="tab-security" [attr.aria-selected]="activeTab() === 'security'" (click)="selectTab('security')">
+          <mat-icon>shield</mat-icon>
+          <span>Seguridad</span>
+        </button>
+      </nav>
+
+      <div class="settings-content" [formGroup]="form">
+        @if (activeTab() === 'profile') {
+          <section role="tabpanel" aria-labelledby="tab-profile">
+            <div class="section-intro">
+              <span class="section-icon"><mat-icon>person</mat-icon></span>
+              <div>
+                <h2>Perfil y espacio de trabajo</h2>
+                <p>Tu información se utiliza para identificar la cuenta propietaria y el espacio actual.</p>
+              </div>
+            </div>
+
+            <article class="settings-card profile-card" formGroupName="profile">
+              <div class="avatar-preview" aria-label="Vista previa del avatar">{{ avatarInitials() }}</div>
+              <div class="profile-fields">
+                <mat-form-field appearance="outline">
+                  <mat-label>Nombre</mat-label>
+                  <input matInput autocomplete="name" formControlName="name" />
+                  @if (form.controls.profile.controls.name.hasError('required') && form.controls.profile.controls.name.touched) {
+                    <mat-error>El nombre es obligatorio.</mat-error>
+                  }
+                </mat-form-field>
+                <mat-form-field appearance="outline">
+                  <mat-label>Correo electrónico</mat-label>
+                  <input matInput type="email" autocomplete="email" formControlName="email" />
+                  @if (form.controls.profile.controls.email.hasError('email') && form.controls.profile.controls.email.touched) {
+                    <mat-error>Ingresa un correo válido.</mat-error>
+                  }
+                </mat-form-field>
+                <mat-form-field appearance="outline" class="full-span">
+                  <mat-label>Nombre del espacio de trabajo</mat-label>
+                  <input matInput formControlName="workspaceName" />
+                  @if (form.controls.profile.controls.workspaceName.hasError('required') && form.controls.profile.controls.workspaceName.touched) {
+                    <mat-error>El espacio de trabajo necesita un nombre.</mat-error>
+                  }
+                </mat-form-field>
+              </div>
+            </article>
+          </section>
+        }
+
+        @if (activeTab() === 'editor') {
+          <section role="tabpanel" aria-labelledby="tab-editor">
+            <div class="section-intro">
+              <span class="section-icon"><mat-icon>tune</mat-icon></span>
+              <div>
+                <h2>Preferencias del editor</h2>
+                <p>Define el comportamiento predeterminado del diseñador de formularios.</p>
+              </div>
+            </div>
+
+            <article class="settings-card preference-list" formGroupName="preferences">
+              <div class="preference-row">
+                <div class="preference-icon"><mat-icon>cloud_done</mat-icon></div>
+                <div class="preference-copy">
+                  <strong>Guardado automático</strong>
+                  <span>Guarda los cambios del canvas mientras diseñas.</span>
+                </div>
+                <mat-slide-toggle formControlName="autoSave" aria-label="Activar guardado automático" />
+              </div>
+              <div class="preference-row">
+                <div class="preference-icon"><mat-icon>grid_on</mat-icon></div>
+                <div class="preference-copy">
+                  <strong>Grilla y ajuste de campos</strong>
+                  <span>Muestra la grilla de alineación; los campos se ajustan al orden del canvas al arrastrarlos.</span>
+                </div>
+                <mat-slide-toggle formControlName="snapToGrid" aria-label="Mostrar grilla de alineación" />
+              </div>
+              <div class="preference-row">
+                <div class="preference-icon"><mat-icon>notifications_active</mat-icon></div>
+                <div class="preference-copy">
+                  <strong>Notificaciones de respuestas</strong>
+                  <span>Activa los avisos cuando el backend reciba una respuesta de un formulario.</span>
+                </div>
+                <mat-slide-toggle formControlName="responseNotifications" aria-label="Activar notificaciones de respuestas" />
+              </div>
+            </article>
+          </section>
+        }
+
+        @if (activeTab() === 'security') {
+          <section role="tabpanel" aria-labelledby="tab-security">
+            <div class="section-intro">
+              <span class="section-icon"><mat-icon>shield</mat-icon></span>
+              <div>
+                <h2>Seguridad de la cuenta</h2>
+                <p>Actualiza tu contraseña o cierra otras sesiones abiertas.</p>
+              </div>
+            </div>
+
+            <article class="settings-card security-card">
+              <div class="card-heading">
+                <div>
+                  <h3>Cambiar contraseña</h3>
+                  <p>Usa entre 9 y 128 caracteres, con mayúscula, minúscula, número y símbolo.</p>
+                </div>
+                <mat-icon>lock</mat-icon>
+              </div>
+              <form [formGroup]="passwordForm" (ngSubmit)="changePassword()" class="password-form">
+                <mat-form-field appearance="outline" subscriptSizing="dynamic" class="full-span">
+                  <mat-label>Contraseña actual</mat-label>
+                  <input
+                    matInput
+                    type="password"
+                    autocomplete="current-password"
+                    formControlName="currentPassword"
+                  />
+                  @if (passwordForm.controls.currentPassword.hasError('required') && passwordForm.controls.currentPassword.touched) {
+                    <mat-error>Ingresa tu contraseña actual.</mat-error>
+                  }
+                </mat-form-field>
+
+                <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                  <mat-label>Nueva contraseña</mat-label>
+                  <input
+                    #pwdInput="matInput"
+                    matInput
+                    type="password"
+                    autocomplete="new-password"
+                    formControlName="newPassword"
+                  />
+
+                  @if (pwdInput.focused && passwordForm.controls.newPassword.invalid) {
+                    <mat-hint class="hint">
+                      Usa entre 9 y 128 caracteres, con mayúscula, minúscula, número y símbolo.
+                    </mat-hint>
+                  }
+
+                  @if (passwordForm.controls.newPassword.hasError('pattern') && passwordForm.controls.newPassword.touched) {
+                    <mat-error>Debe tener 9–128 caracteres, mayúscula, minúscula, número y símbolo.</mat-error>
+                  }
+                </mat-form-field>
+                <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                  <mat-label>Confirmar nueva contraseña</mat-label>
+                  <input matInput type="password" autocomplete="new-password" formControlName="confirmPassword" />
+                  @if (passwordForm.hasError('passwordMismatch') && passwordForm.controls.confirmPassword.touched) {
+                    <mat-error>Las contraseñas no coinciden.</mat-error>
+                  }
+                </mat-form-field>
+
+                <div class="form-actions full-span">
+                  <button mat-flat-button color="primary" type="submit" [disabled]="passwordForm.invalid || changingPassword()">
+                    {{ changingPassword() ? 'Actualizando…' : 'Actualizar contraseña' }}
+                  </button>
+                </div>
+              </form>
+            </article>
+
+            <article class="settings-card sessions-card">
+              <div class="card-heading">
+                <div>
+                  <h3>Otras sesiones</h3>
+                  <p>Cierra las sesiones activas en otros navegadores o dispositivos.</p>
+                </div>
+                <button mat-stroked-button type="button" (click)="sessionDialogOpen.set(true)">
+                  Cerrar otras sesiones
+                </button>
+              </div>
+            </article>
+          </section>
+        }
+      </div>
+    </section>
+  }
+
+  @if (sessionDialogOpen()) {
+    <div class="dialog-backdrop" (click)="sessionDialogOpen.set(false)">
+      <section
+        class="confirm-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="sessions-title"
+        (click)="$event.stopPropagation()"
+      >
+        <span class="dialog-icon"><mat-icon>devices</mat-icon></span>
+        <h2 id="sessions-title">¿Cerrar las otras sesiones?</h2>
+        <p>Se cerrarán todas las sesiones de esta cuenta excepto la que estás usando ahora.</p>
+        <div class="dialog-actions">
+          <button mat-button type="button" (click)="sessionDialogOpen.set(false)">Cancelar</button>
+          <button mat-flat-button color="primary" type="button" (click)="confirmRevokeSessions()">Cerrar sesiones</button>
+        </div>
+      </section>
+    </div>
+  }
+</main>

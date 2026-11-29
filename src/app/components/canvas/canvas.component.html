@@ -1,4 +1,4 @@
-<div class="canvas-area">
+<div class="canvas-area" [class.grid-hidden]="!showGrid()">
   <div class="canvas-header">
     <button class="btn back-btn" (click)="backClicked.emit()"><mat-icon>arrow_back</mat-icon></button>
     <button class="template-btn" (click)="showTemplates.set(true)">
@@ -132,7 +132,7 @@
               [style.--field-border-color]="item.borderColor || '#ccc'"
             >
               <mat-label
-                [style.color]="item.color"
+                [style.color]="item.color || '#334155'"
                 [style.fontSize]="item.fontSize || '20px'"
                 [style.fontFamily]="item.fontFamily"
                 [style.fontWeight]="item.fontWeight || '500'"
@@ -145,7 +145,7 @@
                 [(ngModel)]="item.value"
                 [style.fontSize]="item.fontSize || '20px'"
                 [style.fontFamily]="item.fontFamily"
-                [style.color]="item.inputColor"
+                [style.color]="item.inputColor || '#334155'"
                 [style.textAlign]="item.textAlign || 'center'"
                 [style.fontWeight]="item.fontWeight || '500'"
                 [disabled]="true"
@@ -177,7 +177,7 @@
               [style.--field-border-color]="item.borderColor || '#ccc'"
               >
               <mat-label
-                [style.color]="item.color"
+                [style.color]="item.color || '#334155'"
                 [style.fontSize]="item.fontSize || '20px'"
                 [style.fontFamily]="item.fontFamily"
                 [style.textAlign]="item.textAlign"
@@ -196,10 +196,10 @@
                 [style.fontSize]="item.fontSize || '20px'"
                 [style.fontFamily]="item.fontFamily"
                 [style.textAlign]="item.textAlign"
-                [style.color]="item.inputColor"
+                [style.color]="item.inputColor || '#334155'"
                 [style.verticalAlign]="'top'"
                 [style.width]="'100%'"
-                style="background-color: white; width: 100%; height: 0;"
+                style="width: 100%; min-height: 36px;"
               />
             </mat-form-field>
           </div>
@@ -247,7 +247,7 @@
                 [style.width]="'100%'"
                 [style.height]="'100%'"
                 [style.fontSize]="item.fontSize || '24px'"
-                [style.color]="item.color"
+                [style.color]="item.color || '#334155'"
                 [style.fontFamily]="item.fontFamily"
                 [style.fontWeight]="item.fontWeight || '500'"
               >
@@ -283,7 +283,7 @@
                 "
               >
                 <span
-                  [style.color]="item.color"
+                  [style.color]="item.color || '#334155'"
                   [style.fontSize]="item.fontSize || '20px'"
                   [style.fontFamily]="item.fontFamily"
                   [style.fontWeight]="item.fontWeight || '500'"
@@ -312,7 +312,7 @@
                   [style.--field-border-color]="item.borderColor || '#ccc'"
                 >
                   <mat-label
-                    [style.color]="item.color"
+                    [style.color]="item.color || '#334155'"
                     [style.fontSize]="item.fontSize || '20px'"
                     [style.fontFamily]="item.fontFamily"
                     [style.textAlign]="item.textAlign"
@@ -324,7 +324,7 @@
                     matInput
                     [matDatepicker]="picker"
                     [(ngModel)]="item.value"
-                    [style.color]="item.inputColor"
+                    [style.color]="item.inputColor || '#334155'"
                     [style.fontSize]="item.fontSize || '20px'"
                     [style.fontFamily]="item.fontFamily"
                     [style.fontWeight]="item.fontWeight || '500'"
@@ -355,7 +355,7 @@
                   [style.--field-border-color]="item.borderColor || '#ccc'"
                 >
                   <mat-label
-                    [style.color]="item.color"
+                    [style.color]="item.color || '#334155'"
                     [style.fontSize]="item.fontSize || '20px'"
                     [style.fontFamily]="item.fontFamily"
                     [style.textAlign]="item.textAlign"
@@ -368,12 +368,12 @@
                     type="number"
                     [disabled]="true"
                     [(ngModel)]="item.value"
-                    [style.color]="item.inputColor"
+                    [style.color]="item.inputColor || '#334155'"
                     [style.fontSize]="item.fontSize || '20px'"
                     [style.fontFamily]="item.fontFamily"
                     [style.fontWeight]="item.fontWeight || '500'"
                     [style.textAlign]="item.textAlign"
-                    style="background-color: white; width: 100%; height: 0;"
+                    style="width: 100%; min-height: 36px;"
                   />
                 </mat-form-field>
               </div>
@@ -391,7 +391,7 @@
                     [style.--field-border-color]="item.borderColor || '#ccc'"
                   >
                     <mat-label
-                      [style.color]="item.color"
+                      [style.color]="item.color || '#334155'"
                       [style.fontSize]="item.fontSize || '20px'"
                       [style.fontFamily]="item.fontFamily"
                       [style.textAlign]="item.textAlign"
@@ -405,12 +405,12 @@
                       type="text"
                       [disabled]="true"
                       [(ngModel)]="item.value"
-                      [style.color]="item.inputColor"
+                      [style.color]="item.inputColor || '#334155'"
                       [style.fontSize]="item.fontSize || '20px'"
                       [style.fontFamily]="item.fontFamily"
                       [style.fontWeight]="item.fontWeight || '500'"
                       [style.textAlign]="item.textAlign"
-                      style="background-color: white; width: 100%; height: 0;"
+                      style="width: 100%; min-height: 36px;"
                     />
                   </mat-form-field>
                 </div>
@@ -429,7 +429,7 @@
                   [style.margin]="'0'"
                   [style.width]="'100%'"
                   [style.fontSize]="item.fontSize || '20px'"
-                  [style.color]="item.inputColor"
+                  [style.color]="item.inputColor || '#334155'"
                   [style.fontFamily]="item.fontFamily"
                   [style.textAlign]="item.textAlign || 'center'"
                   [style.fontWeight]="item.fontWeight || '500'"
@@ -481,7 +481,7 @@
           (click)="$event.stopPropagation(); fieldSelected.emit(item)"
         >
           <label
-            [style.color]="item.color"
+            [style.color]="item.color || '#334155'"
             [style.fontSize]="item.fontSize || '20px'"
             [style.fontFamily]="item.fontFamily"
             style="display:block; margin-bottom:4px;"
@@ -492,13 +492,12 @@
             [(ngModel)]="item.value"
             type="text"
             class="designer-input"
-            style="background-color: white; width: 100%; height: 0;"
             [style.fontWeight]="item.fontWeight"
             [style.fontSize]="item.fontSize || '20px'"
-            [style.color]="item.color"
+            [style.color]="item.color || '#334155'"
             [style.fontFamily]="item.fontFamily"
             [style.border]="getBorderStyle(item)"
-            style="width:100%;"
+            style="width:100%; min-height:36px;"
             readonly
           />
           @if (item.deletable !== false) {

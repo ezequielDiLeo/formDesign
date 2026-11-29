@@ -15,6 +15,7 @@
       <li
         routerLink="/dashboard"
         routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
         [matTooltip]="collapsed() ? 'Dashboard' : ''"
         matTooltipPosition="right"
       >
@@ -30,19 +31,51 @@
         <mat-icon class="icon">folder</mat-icon>
         <span class="text">Mis Formularios</span>
       </li>
-    </ul>
-  </nav>
-
-  <div class="sidebar-footer">
-    <ul>
       <li
-        routerLink="/configuracion"
+        routerLink="/calculos"
+        routerLinkActive="active"
+        [matTooltip]="collapsed() ? 'Cálculos' : ''"
+        matTooltipPosition="right"
+      >
+        <mat-icon class="icon">functions</mat-icon>
+        <span class="text">Cálculos</span>
+      </li>
+
+      @if (isAdmin()) {
+        <li
+          routerLink="/dashboard/usuarios"
+          routerLinkActive="active"
+          [matTooltip]="collapsed() ? 'Usuarios' : ''"
+          matTooltipPosition="right"
+        >
+          <mat-icon class="icon">group</mat-icon>
+          <span class="text">Usuarios</span>
+        </li>
+      }
+
+      <li
+        routerLink="/dashboard/config"
         routerLinkActive="active"
         [matTooltip]="collapsed() ? 'Configuración' : ''"
         matTooltipPosition="right"
       >
         <mat-icon class="icon">settings</mat-icon>
         <span class="text">Configuración</span>
+      </li>
+    </ul>
+  </nav>
+
+  <div class="sidebar-footer">
+    <ul>
+      <li class="theme-item" [matTooltip]="collapsed() ? 'Cambiar tema' : ''" matTooltipPosition="right">
+        <span class="text">Tema</span>
+        <app-theme-toggle [compact]="true"></app-theme-toggle>
+      </li>
+      <li class="logout-item" [matTooltip]="collapsed() ? 'Cerrar sesión' : ''" matTooltipPosition="right">
+        <button type="button" class="sidebar-logout" (click)="logout()" [disabled]="loggingOut()">
+          <mat-icon class="icon">logout</mat-icon>
+          <span class="text">{{ loggingOut() ? 'Cerrando…' : 'Cerrar sesión' }}</span>
+        </button>
       </li>
     </ul>
   </div>

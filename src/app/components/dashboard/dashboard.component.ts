@@ -5,7 +5,6 @@ import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
 import { FeedbackService } from '../../services/feedback.service';
 import { FormsDashboardOverview, FormsService } from '../../services/forms.service';
-import { ThemeToggleComponent } from '../theme-toggle/theme-toggle.component';
 
 const EMPTY_OVERVIEW: FormsDashboardOverview = {
   totalForms: 0,
@@ -17,7 +16,7 @@ const EMPTY_OVERVIEW: FormsDashboardOverview = {
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule, MatButtonModule, MatIconModule, RouterLink, ThemeToggleComponent],
+  imports: [CommonModule, MatButtonModule, MatIconModule, RouterLink],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.scss'
 })

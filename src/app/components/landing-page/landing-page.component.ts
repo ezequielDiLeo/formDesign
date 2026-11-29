@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal, viewChild, effect, computed } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject, signal, viewChild, effect, computed } from '@angular/core';
 import { FieldType, FormField, FormModel, stripTransientFieldState } from '../../model/form-field.model';
 import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
 import { CalculationDefinition, CalculationParameter, FormsService } from '../../services/forms.service';
@@ -7,6 +7,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { FIELD_PROPERTIES, COMMON_PROPERTIES, DEFAULT_FIELD_VALUES } from '../../constants/field-properties.config';
 import { PropertyConfig } from '../../model/form-field.model';
 import { BORDER_RADIUS, FONT_SIZES, FONT_WEIGHTS, FONTS, IMAGE_SIZES, LINE_STYLE, LINE_THICKNESS } from '../../constants/combo.constants';
+import { SettingsService } from '../../services/settings.service';
 import { CanvasComponent } from '../canvas/canvas.component';
 import { CommonModule } from '@angular/common';
 import { PropertiesComponent } from "../properties/properties.component";
@@ -41,6 +42,13 @@ export class LandingPageComponent implements OnInit {
   router = inject(Router);
   formsService = inject(FormsService);
   feedback = inject(FeedbackService);
+  private readonly settingsService = inject(SettingsService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly editorReady = signal(false);
+  private readonly manualSaveInProgress = signal(false);
+  private autoSaveTimer: ReturnType<typeof setTimeout> | null = null;
+  private lastAutoSaveJson = '';
+  readonly showGrid = computed(() => this.settingsService.settings().preferences.snapToGrid);
 
   canvasFields = computed (
     () => this.formModel()?.fields || []
@@ -108,12 +116,54 @@ export class LandingPageComponent implements OnInit {
   });
 
   constructor() {
+    this.destroyRef.onDestroy(() => {
+      if (this.autoSaveTimer) {
+        clearTimeout(this.autoSaveTimer);
+      }
+    });
+
     effect(() => {
       const canvas = this.canvasComponent();
 
       if (canvas?.canvasList()) {
         this.canvasListRef.set(canvas.canvasList());
       }
+    });
+
+    effect(() => {
+      const model = this.formModel();
+      const formId = this.formId();
+      const ready = this.editorReady();
+      const autoSave = this.settingsService.settings().preferences.autoSave;
+      const manualSave = this.manualSaveInProgress();
+
+      if (this.autoSaveTimer) {
+        clearTimeout(this.autoSaveTimer);
+        this.autoSaveTimer = null;
+      }
+      if (!ready || !formId || !autoSave || manualSave) {
+        return;
+      }
+
+      const json = JSON.stringify(stripTransientFieldState(model));
+      if (json === this.lastAutoSaveJson) {
+        return;
+      }
+
+      this.autoSaveTimer = setTimeout(() => {
+        this.autoSaveTimer = null;
+        this.formsService.saveConfig(formId, json).subscribe({
+          next: () => {
+            this.lastAutoSaveJson = json;
+          },
+          error: error => {
+            this.feedback.notifyMessage({
+              message: this.feedback.errorMessage(error, 'No se pudo guardar automáticamente el formulario.'),
+              type: 'danger'
+            });
+          }
+        });
+      }, 700);
     });
   }
 
@@ -346,6 +396,7 @@ export class LandingPageComponent implements OnInit {
           if (this.group()) {
             this.loadActiveCalcForGroup(this.group());
           }
+          this.markEditorReady();
           return;
         }
         const parsed = JSON.parse(result.json);
@@ -399,6 +450,7 @@ export class LandingPageComponent implements OnInit {
 
         setTimeout(() => {
           this.formModel.update(m => ({ ...m }));
+          this.markEditorReady();
         }, 0);
       },
 
@@ -464,7 +516,7 @@ export class LandingPageComponent implements OnInit {
             ...defaults,
             id: crypto.randomUUID(),
             type: hasValues ? 'select' : this.mapBackendType(p.type),
-            label: this.capitalize(p.name),
+            label: p.label || this.capitalize(p.name),
             x: 0,
             y: 0,
             width: '100%',
@@ -474,7 +526,7 @@ export class LandingPageComponent implements OnInit {
             deletable: true,
             values: p.values,
             value: p.defaultValue ?? '',
-            placeholder: `Ingrese ${this.capitalize(p.name)}`,
+            placeholder: `Ingrese ${p.label || this.capitalize(p.name)}`,
           };
         });
 
@@ -805,14 +857,18 @@ export class LandingPageComponent implements OnInit {
   }
 
   save() {
+    this.manualSaveInProgress.set(true);
     this.updateCoordinates();
     const json = JSON.stringify(this.buildPersistableModel());
     this.formsService.saveConfig(this.formId(), json).subscribe({
       next: () => {
+        this.lastAutoSaveJson = json;
+        this.manualSaveInProgress.set(false);
         this.router.navigate(['/formularios']);
         this.feedback.notifyMessage({ message: 'Configuración guardada exitosamente.', type: 'success' });
       },
       error: err => {
+        this.manualSaveInProgress.set(false);
         console.error(err);
         this.feedback.notifyMessage({
           message: this.feedback.errorMessage(err, 'Error guardando configuración.'),
@@ -823,14 +879,18 @@ export class LandingPageComponent implements OnInit {
   }
 
   preview() {
+    this.manualSaveInProgress.set(true);
     this.updateCoordinates();
     const json = JSON.stringify(this.buildPersistableModel());
     this.formsService.saveConfig(this.formId(), json).subscribe({
       next: () => {
+        this.lastAutoSaveJson = json;
+        this.manualSaveInProgress.set(false);
         const url = `${window.location.origin}/preview-landing/${this.formId()}?preview=true`;
         window.open(url, '_blank');
       },
       error: err => {
+        this.manualSaveInProgress.set(false);
         console.error('Error guardando antes de preview:', err);
         this.feedback.notifyMessage({
           message: this.feedback.errorMessage(err, 'Error generando vista previa.'),
@@ -843,6 +903,11 @@ export class LandingPageComponent implements OnInit {
   // Does not mutate this.formModel(), which keeps `src` for in-memory editor rendering.
   private buildPersistableModel(): FormModel {
     return stripTransientFieldState(this.formModel());
+  }
+
+  private markEditorReady(): void {
+    this.lastAutoSaveJson = JSON.stringify(this.buildPersistableModel());
+    this.editorReady.set(true);
   }
 
   selectBackground(event: Event) {

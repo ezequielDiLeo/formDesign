@@ -1,6 +1,7 @@
 <button
   type="button"
   class="theme-toggle-btn"
+  [class.compact]="compact()"
   (click)="toggleTheme()"
   [attr.aria-label]="isDark() ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'"
 >

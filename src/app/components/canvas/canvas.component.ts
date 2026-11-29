@@ -39,6 +39,7 @@ export class CanvasComponent {
   readonly resultFields = input<FormField[]>([]);
   readonly selectedField = input<FormField | null>(null);
   readonly isDarkMode = input(false);
+  readonly showGrid = input(true);
 
   readonly dropped = output<CdkDragDrop<FormField[]>>();
   readonly fieldSelected = output<FormField>();

@@ -9,5 +9,4 @@ import { RouterOutlet } from '@angular/router';
   styleUrl: './app-layout.component.scss'
 })
 export class AppLayoutComponent {
-
 }

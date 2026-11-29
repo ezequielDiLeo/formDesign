@@ -1,6 +1,7 @@
 .canvas-area {
   flex: 1;
   min-height: 0;
+  height: 100%;
   padding: 40px;
   background-color: var(--mat-sys-surface-container-low, #f8fafc);
   background-image:
@@ -11,6 +12,10 @@
   flex-direction: column;
   overflow-y: auto;
   min-width: 0;
+}
+
+.canvas-area.grid-hidden {
+  background-image: none;
 }
 
 :host-context(body.mc-dark-theme) .canvas-area {

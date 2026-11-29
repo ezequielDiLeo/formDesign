@@ -1,0 +1,66 @@
+<main class="auth-page">
+  <section class="auth-card">
+    <div class="brand-mark" aria-hidden="true">F</div>
+    <p class="eyebrow">FORMFLOW</p>
+    <h1>Crea tu cuenta</h1>
+    <p class="intro">Regístrate para empezar a diseñar y administrar tus formularios.</p>
+
+    @if (message()) {
+      <div class="notice" role="alert">{{ message() }}</div>
+    }
+
+    @if (ready()) {
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        <mat-form-field appearance="outline">
+          <mat-label>Nombre</mat-label>
+          <input matInput autocomplete="name" formControlName="name" />
+          @if (form.controls.name.hasError('required') && form.controls.name.touched) {
+            <mat-error>El nombre es obligatorio.</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Correo electrónico</mat-label>
+          <input matInput type="email" autocomplete="username" formControlName="email" />
+          @if (form.controls.email.hasError('email') && form.controls.email.touched) {
+            <mat-error>Ingresa un correo válido.</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Contraseña</mat-label>
+          <input
+            matInput
+            #pwdInput="matInput"
+            type="password"
+            autocomplete="new-password"
+            formControlName="password"
+          />
+
+          @if (pwdInput.focused && form.controls.password.invalid) {
+            <mat-hint class="hint">
+              Usa entre 9 y 128 caracteres, con mayúscula, minúscula, número y símbolo.
+            </mat-hint>
+          }
+
+          @if (form.controls.password.hasError('pattern') && form.controls.password.touched) {
+            <mat-error>Debe tener 9–128 caracteres, mayúscula, minúscula, número y símbolo.</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Confirmar contraseña</mat-label>
+          <input matInput type="password" autocomplete="new-password" formControlName="confirmPassword" />
+          @if (form.hasError('passwordMismatch') && form.controls.confirmPassword.touched) {
+            <mat-error>Las contraseñas no coinciden.</mat-error>
+          }
+        </mat-form-field>
+
+        <button mat-flat-button color="primary" type="submit" [disabled]="loading()">
+          {{ loading() ? 'Creando cuenta…' : 'Crear cuenta y continuar' }}
+        </button>
+        <a class="back-link" routerLink="/login">¿Ya tienes cuenta? Inicia sesión</a>
+      </form>
+    }
+  </section>
+</main>

@@ -4,12 +4,12 @@
 
 .designer-container {
   display: flex;
-
-  min-height: 100dvh;
-  height: auto;
+  height: 100dvh;
+  min-height: 0;
   width: 100%;
-
   justify-content: center;
+  align-items: stretch;
+  overflow: hidden;
   font-family: var(--app-body-font, sans-serif);
   background-color: var(--mat-sys-surface-container-low, #f3f4f6);
   color: var(--mat-sys-on-surface, #1f2937);
@@ -25,9 +25,12 @@
 
   .panel {
     width: 240px;
-    background: var(--mat-sys-surface-container, #fff);
+    min-height: 0;
+    max-height: 100dvh;
+    overflow: auto;
+    overscroll-behavior: contain;
     padding: 0 20px 20px 20px;
-    background: rgba(255, 255, 255, 0.7);
+    background: var(--app-surface, #fff);
     box-shadow:
       0 0 10px rgba(0, 0, 0, 0.05);
     display: flex;
@@ -47,13 +50,14 @@
       margin-bottom: 1.5rem;
       color: var(--mat-sys-on-surface, #111827);
       padding-bottom: 0.5rem;
-      color: #111827;
     }
   }
 
   app-canvas {
     flex: 1;
     min-width: 0;
+    min-height: 0;
+    height: 100%;
     display: flex;
     flex-direction: column;
   }
@@ -62,16 +66,21 @@
 @media (max-width: 900px) {
   .designer-container {
     display: grid;
+    height: 100dvh;
+    min-height: 0;
     grid-template-columns: minmax(135px, 0.8fr) minmax(0, 1.2fr);
     grid-template-areas:
       "toolbox properties"
       "canvas canvas";
+    grid-template-rows: minmax(0, 32dvh) minmax(0, 1fr);
     align-content: start;
-    min-height: calc(100dvh - 76px);
+    gap: 8px;
 
     .panel {
       width: auto;
-      max-height: min(34dvh, 280px);
+      height: 100%;
+      max-height: none;
+      min-height: 0;
       padding: 0 12px 12px;
       overflow: auto;
       border: 1px solid var(--mat-sys-outline-variant, #e5e7eb);
@@ -88,6 +97,7 @@
     app-canvas {
       grid-area: canvas;
       width: 100%;
+      height: 100%;
     }
   }
 }
@@ -99,11 +109,13 @@
       "toolbox"
       "properties"
       "canvas";
-    gap: 8px;
-    padding: 8px;
+    grid-template-rows: minmax(0, 22dvh) minmax(0, 22dvh) minmax(0, 1fr);
+    gap: 6px;
+    padding: 6px;
 
     .panel {
-      max-height: 220px;
+      height: 100%;
+      max-height: none;
       border-radius: 12px;
     }
   }

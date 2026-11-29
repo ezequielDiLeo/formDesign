@@ -13,7 +13,6 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { FormsModule } from '@angular/forms';
-import { ThemeToggleComponent } from '../theme-toggle/theme-toggle.component';
 
 @Component({
   selector: 'app-landing-forms-grid',
@@ -31,8 +30,7 @@ import { ThemeToggleComponent } from '../theme-toggle/theme-toggle.component';
     MatButtonModule,
     MatProgressBarModule,
     MatTooltipModule,
-    RouterLink,
-    ThemeToggleComponent
+    RouterLink
 ]
 })
 export class LandingFormsGridComponent implements OnInit {

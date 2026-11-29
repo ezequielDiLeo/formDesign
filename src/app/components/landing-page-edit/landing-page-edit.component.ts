@@ -186,7 +186,7 @@ export class LandingPageEditComponent {
 
       return {
         id: crypto.randomUUID(),
-        label: this.capitalize(parameter.name),
+        label: parameter.label || this.capitalize(parameter.name),
         type: isSelect ? 'select' : this.mapBackendType(parameter.type),
         key: parameter.name,
         required: parameter.required,
@@ -285,7 +285,7 @@ saveAndContinue() {
     this.service.create(payload).subscribe({
       next: (res) => {
         const formId = res.oid;
-        const formModel = {
+        const formModel: FormModel = {
           settings: {
             backgroundColor: '#ffffff',
             padding: '40px',

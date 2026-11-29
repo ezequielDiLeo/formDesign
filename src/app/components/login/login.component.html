@@ -1,0 +1,70 @@
+<main class="auth-page">
+  <section class="auth-card">
+    <div class="brand-mark" aria-hidden="true">F</div>
+    <p class="eyebrow">FORMFLOW</p>
+    <h1>Bienvenido de nuevo</h1>
+    <p class="intro">Inicia sesión para administrar tus formularios y cálculos.</p>
+
+    @if (message()) {
+      <div class="notice" role="alert">{{ message() }}</div>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <mat-form-field appearance="outline">
+        <mat-label>Correo electrónico</mat-label>
+        <input matInput type="email" autocomplete="username" formControlName="email" />
+        @if (form.controls.email.hasError('email') && form.controls.email.touched) {
+          <mat-error>Ingresa un correo válido.</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Contraseña</mat-label>
+        <input matInput type="password" autocomplete="current-password" formControlName="password" />
+      </mat-form-field>
+
+      <button mat-flat-button color="primary" type="submit" [disabled]="loading()">
+        {{ loading() ? 'Ingresando…' : 'Iniciar sesión' }}
+      </button>
+      <a class="back-link" routerLink="/setup">Crear cuenta</a>
+    </form>
+
+    <aside class="demo-box" aria-label="Credenciales de demostración">
+      <div class="demo-header">
+        <span class="demo-badge">
+          <mat-icon>bolt</mat-icon>
+          Acceso Demo
+        </span>
+        <button type="button" class="demo-fill-btn" (click)="fillDemo()">
+          Autocompletar
+        </button>
+      </div>
+
+      <div class="demo-row">
+        <span class="demo-label">Usuario</span>
+        <code>{{ demoCredentials.email }}</code>
+        <button
+          type="button"
+          class="copy-btn"
+          (click)="copyCredential('email')"
+          [matTooltip]="copiedField() === 'email' ? 'Copiado' : 'Copiar correo'"
+        >
+          <mat-icon>{{ copiedField() === 'email' ? 'check' : 'content_copy' }}</mat-icon>
+        </button>
+      </div>
+
+      <div class="demo-row">
+        <span class="demo-label">Clave</span>
+        <code>{{ demoCredentials.password }}</code>
+        <button
+          type="button"
+          class="copy-btn"
+          (click)="copyCredential('password')"
+          [matTooltip]="copiedField() === 'password' ? 'Copiado' : 'Copiar contraseña'"
+        >
+          <mat-icon>{{ copiedField() === 'password' ? 'check' : 'content_copy' }}</mat-icon>
+        </button>
+      </div>
+    </aside>
+  </section>
+</main>

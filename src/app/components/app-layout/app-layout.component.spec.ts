@@ -1,4 +1,7 @@
+import { provideHttpClient } from '@angular/common/http';
+import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 
 import { AppLayoutComponent } from './app-layout.component';
 
@@ -8,7 +11,8 @@ describe('AppLayoutComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [AppLayoutComponent]
+      imports: [AppLayoutComponent, MatSnackBarModule],
+      providers: [provideRouter([]), provideHttpClient()]
     })
     .compileComponents();
 

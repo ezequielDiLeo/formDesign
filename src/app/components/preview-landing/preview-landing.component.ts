@@ -220,7 +220,7 @@ export class PreviewLandingComponent {
 
     const calculate$ = this.previewMode()
       ? this.adminFormService.calculate(this.formId, values, true)
-      : this.formService.calculate(this.formId, values);
+      : this.formService.submit(this.formId, values);
 
     calculate$
     .pipe(

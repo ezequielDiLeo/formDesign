@@ -2,10 +2,10 @@
 
 > ⚠️ **Note on Source Code & NDA:**
 > Due to strict Non-Disclosure Agreements (NDA) and client privacy policies, the core business logic, proprietary calculation services, and real API endpoints have been excluded from this public repository.
+>
+> The Angular client builds locally. The separate `formDesign-api` project provides SQLite-backed form and calculation management plus a safe arithmetic formula engine. It does not include the proprietary domain-specific calculators from the original backend.
 > 
-> As a result, this repository **will not compile locally**. It serves strictly as a portfolio showcase of the frontend architecture, UI/UX design, and Drag & Drop implementation. 
-> 
-> 🚀 **[Experience the fully functional Live Demo here](https://canvasformflow.netlify.app)** (Operating with mock calculation services).
+> 🚀 **[Experience the Live Demo here](https://canvasformflow.netlify.app)**. The hosted demo may still use mock services; local development uses the separate API described below.
 
 ## 📖 Overview
 CanvasFormFlow is an advanced, interactive Drag & Drop form builder web application. It allows users to visually construct complex forms, map input data to calculation engines, and preview the resulting UI and logic in real-time. 
@@ -16,12 +16,34 @@ CanvasFormFlow is an advanced, interactive Drag & Drop form builder web applicat
 * **Hybrid Components:** Full support for standard user inputs, calculated outputs, and multimedia elements (e.g., image insertion).
 * **Real-time Preview Mode:** Seamlessly toggle between edit mode and a live preview to test interactions and calculations before saving.
 * **Dashboard Management:** A central data grid to view, edit, delete, and manage all created forms, displaying descriptions and assigned calculation types.
-* **Mocked Calculation Engine:** Demonstrates the seamless integration between frontend inputs and backend logic using local mock services.
+* **Formula-based Calculation Engine:** Create, edit, search, and run calculations with numeric inputs and arithmetic formulas.
 
 ## 💻 Tech Stack
 * **Core:** Angular 22, TypeScript
 * **Styling & UI:** SCSS
 * **Deployment:** Netlify
+
+## Local development
+
+Run the API and frontend in separate terminals:
+
+```powershell
+cd ..\formDesign-api
+npm install
+npm run dev
+```
+
+```powershell
+npm install
+npm start
+```
+
+The API uses a local SQLite database and includes a working two-input addition
+example on first startup. Create and test calculations from the **Cálculos**
+sidebar page; forms, configurations, images, and public form submissions are
+persisted by the API too. On first startup, visit `/setup` to create the single
+owner account; later visits require login. The production frontend expects the
+API to be reverse-proxied at `/api`.
 
 ## 👨‍💻 Author
 **Ezequiel Di Leo**

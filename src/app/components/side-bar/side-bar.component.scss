@@ -313,6 +313,34 @@
     border-top: 1px solid var(--sidebar-border);
   }
 
+  .theme-item {
+    justify-content: space-between;
+  }
+
+  .logout-item {
+    padding: 0 !important;
+  }
+
+  .sidebar-logout {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    align-items: center;
+    gap: 14px;
+    padding: 0 14px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .sidebar-logout:disabled {
+    cursor: wait;
+    opacity: 0.65;
+  }
+
   // -----------------------------------------
   // COLLAPSED STATE
   // -----------------------------------------
@@ -395,18 +423,21 @@
     height: auto;
     padding-bottom: env(safe-area-inset-bottom);
     overflow: visible;
+    flex-direction: row;
+    align-items: stretch;
     border-top: 1px solid var(--sidebar-border);
     border-right: 0;
     box-shadow: 0 -8px 24px rgb(15 23 42 / 10%);
   }
 
-  .sidebar .sidebar-brand,
-  .sidebar .sidebar-footer {
+  .sidebar .sidebar-brand {
     display: none;
   }
 
   .sidebar .sidebar-nav {
-    width: 100%;
+    width: auto;
+    min-width: 0;
+    flex: 1 1 0;
     padding: 6px 8px;
     overflow: visible;
   }
@@ -441,6 +472,58 @@
     line-height: 1.15;
   }
 
+  .sidebar .sidebar-footer {
+    display: flex;
+    width: 142px;
+    min-width: 142px;
+    flex: 0 0 142px;
+    align-items: center;
+    padding: 6px;
+    border-top: 0;
+    border-left: 1px solid var(--sidebar-border);
+  }
+
+  .sidebar .sidebar-footer ul {
+    width: 100%;
+    flex-direction: row;
+    justify-content: space-around;
+    gap: 4px;
+  }
+
+  .sidebar .sidebar-footer li,
+  .sidebar.collapsed .sidebar-footer li {
+    height: 56px;
+    min-height: 56px;
+    min-width: 0;
+    flex: 1 1 0;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    padding: 3px 1px !important;
+    margin: 0;
+    border-radius: 10px;
+    font-size: 10px;
+  }
+
+  .sidebar .sidebar-footer li .text,
+  .sidebar.collapsed .sidebar-footer li .text {
+    max-width: 100%;
+    opacity: 1;
+    transform: none;
+    visibility: visible;
+    pointer-events: auto;
+    line-height: 1.15;
+    text-align: center;
+  }
+
+  .sidebar .sidebar-footer .sidebar-logout {
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    padding: 3px 1px;
+    font-size: 10px;
+  }
+
   .sidebar .sidebar-nav li .icon,
   .sidebar.collapsed .sidebar-nav li .icon {
     width: 21px;
@@ -455,6 +538,13 @@
     height: 3px;
     transform: none;
     border-radius: 0 0 4px 4px;
+  }
+
+  .sidebar .sidebar-footer li .icon,
+  .sidebar.collapsed .sidebar-footer li .icon {
+    width: 21px;
+    height: 21px;
+    font-size: 21px;
   }
 }
 

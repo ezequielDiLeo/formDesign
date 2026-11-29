@@ -1,0 +1,102 @@
+<main class="calculations-page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">FORMFLOW <span>/</span> CÁLCULOS</p>
+      <h1>Mis cálculos</h1>
+      <p class="page-description">Define fórmulas reutilizables y pruébalas con valores de entrada.</p>
+    </div>
+    <div class="page-actions">
+      <a mat-flat-button color="primary" routerLink="/calculos/nuevo">
+        <mat-icon>add</mat-icon>
+        Agregar cálculo
+      </a>
+    </div>
+  </header>
+
+  <section class="calculations-card">
+    <div class="list-toolbar">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Buscar cálculos</mat-label>
+        <input
+          matInput
+          [ngModel]="filterText()"
+          (ngModelChange)="filterText.set($event)"
+          (keyup.enter)="search()"
+        />
+        <button mat-icon-button matSuffix type="button" aria-label="Buscar" (click)="search()">
+          <mat-icon>search</mat-icon>
+        </button>
+      </mat-form-field>
+      <span class="toolbar-spacer"></span>
+      <button mat-stroked-button type="button" (click)="load()" [disabled]="loading()">
+        <mat-icon>refresh</mat-icon>
+        Actualizar
+      </button>
+    </div>
+
+    @if (loading()) {
+      <mat-progress-bar mode="indeterminate" />
+    }
+
+    <div class="table-wrapper" [class.loading]="loading()">
+      <table mat-table [dataSource]="calculations()">
+        <ng-container matColumnDef="name">
+          <th mat-header-cell *matHeaderCellDef>Cálculo</th>
+          <td mat-cell *matCellDef="let calculation">
+            <strong>{{ calculation.name }}</strong>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="inputs">
+          <th mat-header-cell *matHeaderCellDef>Entradas</th>
+          <td mat-cell *matCellDef="let calculation">{{ inputSummary(calculation) }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="description">
+          <th mat-header-cell *matHeaderCellDef>Descripción</th>
+          <td mat-cell *matCellDef="let calculation">
+            {{ calculation.description || 'Sin descripción' }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="formula">
+          <th mat-header-cell *matHeaderCellDef>Fórmula</th>
+          <td mat-cell *matCellDef="let calculation"><code>{{ calculation.formula }}</code></td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef>Acciones</th>
+          <td mat-cell *matCellDef="let calculation" class="actions-cell">
+            <button mat-icon-button color="primary" matTooltip="Editar y ejecutar" (click)="edit(calculation)">
+              <mat-icon>play_arrow</mat-icon>
+            </button>
+            <button mat-icon-button color="warn" matTooltip="Eliminar" (click)="remove(calculation)">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+      </table>
+
+      @if (calculations().length === 0 && !loading()) {
+        <div class="empty-state">
+          <mat-icon>functions</mat-icon>
+          <h2>No hay cálculos para mostrar</h2>
+          <p>Agrega un cálculo con sus entradas y fórmula para poder probarlo o usarlo en un formulario.</p>
+          <a mat-flat-button color="primary" routerLink="/calculos/nuevo">Crear cálculo</a>
+        </div>
+      }
+    </div>
+
+    <mat-paginator
+      [length]="total()"
+      [pageIndex]="page() - 1"
+      [pageSize]="size()"
+      [pageSizeOptions]="[5, 10, 25]"
+      showFirstLastButtons
+      (page)="changePage($event)"
+    />
+  </section>
+</main>

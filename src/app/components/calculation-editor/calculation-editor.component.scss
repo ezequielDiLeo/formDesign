@@ -1,0 +1,148 @@
+.calculation-editor-page {
+  width: min(100%, 1040px);
+  margin: 0 auto;
+  padding: clamp(20px, 4vw, 48px);
+  color: var(--mat-sys-on-surface, #1f2937);
+}
+
+.editor-header,
+.section-heading,
+.editor-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.editor-header {
+  margin-bottom: 36px;
+}
+
+.editor-intro {
+  margin-bottom: 24px;
+}
+
+.editor-intro h1 {
+  margin: 6px 0;
+}
+
+.editor-intro p:last-child,
+.section-heading p {
+  color: var(--mat-sys-on-surface-variant, #65738a);
+}
+
+.eyebrow {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.eyebrow span {
+  color: #64748b;
+  padding: 0 6px;
+}
+
+.editor-card {
+  display: grid;
+  gap: 26px;
+  padding: clamp(18px, 3vw, 32px);
+  border: 1px solid var(--mat-sys-outline-variant, #e2e8f0);
+  border-radius: 18px;
+  background: var(--mat-sys-surface, #fff);
+}
+
+.field-grid,
+.formula-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.inputs-section,
+.test-section {
+  display: grid;
+  gap: 14px;
+}
+
+.section-heading h2 {
+  margin: 0 0 4px;
+  font-size: 18px;
+}
+
+.section-heading p {
+  margin: 0;
+  font-size: 14px;
+}
+
+.input-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+}
+
+.input-row mat-form-field,
+.field-grid mat-form-field,
+.formula-grid mat-form-field,
+.test-inputs mat-form-field {
+  width: 100%;
+}
+
+.formula-field {
+  grid-row: span 2;
+}
+
+.test-section {
+  padding: 20px;
+  border-radius: 14px;
+  background: var(--mat-sys-surface-container-low, #f5f7fb);
+}
+
+.test-inputs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+.result-output {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 14px 16px;
+  border: 1px solid var(--mat-sys-outline-variant, #dce5ef);
+  border-radius: 10px;
+  background: var(--mat-sys-surface, #fff);
+}
+
+.result-output strong {
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+}
+
+.editor-actions {
+  justify-content: flex-end;
+  padding-top: 6px;
+}
+
+@media (max-width: 700px) {
+  .field-grid,
+  .formula-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .formula-field {
+    grid-row: auto;
+  }
+
+  .section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .input-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    gap: 6px;
+  }
+}
