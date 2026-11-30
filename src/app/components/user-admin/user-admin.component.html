@@ -66,12 +66,17 @@
                   <div class="user-cell">
                     <span class="user-avatar">{{ initials(user.name) }}</span>
                     <div class="user-meta">
-                      <strong>
+                      <button
+                        type="button"
+                        class="user-details-trigger"
+                        [attr.aria-label]="'Ver accesos de ' + user.name"
+                        (click)="showUserDetails(user)"
+                      >
                         {{ user.name }}
                         @if (isSelf(user)) {
                           <span class="self-tag">Tú</span>
                         }
-                      </strong>
+                      </button>
                       <span>{{ user.email }}</span>
                     </div>
                   </div>
@@ -150,6 +155,36 @@
         </table>
       </div>
     </section>
+  }
+
+  @if (userForDetails(); as selectedUser) {
+    <div class="dialog-backdrop" (click)="userForDetails.set(null)">
+      <section
+        class="confirm-dialog access-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="access-title"
+        (click)="$event.stopPropagation()"
+      >
+        <span class="dialog-icon"><mat-icon>devices</mat-icon></span>
+        <h2 id="access-title">Accesos de {{ selectedUser.name }}</h2>
+        <p><strong>{{ selectedUser.email }}</strong> · {{ selectedUser.loginCount }} ingresos registrados</p>
+        @if (selectedUser.lastLoginAt) {
+          <dl class="access-details">
+            <div><dt>Último ingreso</dt><dd>{{ selectedUser.lastLoginAt | date:'dd/MM/yyyy HH:mm' }}</dd></div>
+            <div><dt>Dispositivo / PC</dt><dd>{{ selectedUser.lastLoginDevice || 'No disponible' }}</dd></div>
+            <div><dt>Ubicación</dt><dd>{{ selectedUser.lastLoginLocation || 'No disponible' }}</dd></div>
+            <div><dt>IP</dt><dd>{{ selectedUser.lastLoginIp || 'No disponible' }}</dd></div>
+          </dl>
+          <p class="history-notice">El sistema conserva solo el último acceso; no hay historial de todos los dispositivos en los datos disponibles.</p>
+        } @else {
+          <p>Este usuario todavía no registra ingresos.</p>
+        }
+        <div class="dialog-actions">
+          <button mat-flat-button color="primary" type="button" (click)="userForDetails.set(null)">Cerrar</button>
+        </div>
+      </section>
+    </div>
   }
 
   @if (userToDelete(); as target) {

@@ -23,7 +23,7 @@ export const authGuard: CanActivateFn = () => {
       if (error.status !== 401) {
         return of(router.createUrlTree(['/login'], { queryParams: { error: 'api' } }));
       }
-      return of(router.createUrlTree(['/setup']));
+      return of(router.createUrlTree(['/login']));
     })
   );
 };
@@ -52,6 +52,6 @@ export const adminGuard: CanActivateFn = () => {
 
   return auth.getCurrentUser().pipe(
     map(({ user }) => (user.role === 'ADMIN' ? true : router.createUrlTree(['/dashboard']))),
-    catchError(() => of(router.createUrlTree(['/setup'])))
+    catchError(() => of(router.createUrlTree(['/login'])))
   );
 };

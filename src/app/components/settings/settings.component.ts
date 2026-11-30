@@ -52,6 +52,9 @@ export class SettingsComponent implements OnInit {
   readonly saving = signal(false);
   readonly changingPassword = signal(false);
   readonly sessionDialogOpen = signal(false);
+  readonly showCurrentPassword = signal(false);
+  readonly showNewPassword = signal(false);
+  readonly showConfirmPassword = signal(false);
   readonly storageError = this.settingsService.loadError;
   readonly initials = signal('FF');
   readonly avatarInitials = computed(() => this.initials());
@@ -102,6 +105,16 @@ export class SettingsComponent implements OnInit {
 
   selectTab(tab: SettingsTab): void {
     this.activeTab.set(tab);
+  }
+
+  togglePasswordVisibility(field: 'current' | 'new' | 'confirm'): void {
+    if (field === 'current') {
+      this.showCurrentPassword.update(visible => !visible);
+    } else if (field === 'new') {
+      this.showNewPassword.update(visible => !visible);
+    } else {
+      this.showConfirmPassword.update(visible => !visible);
+    }
   }
 
   save(): void {

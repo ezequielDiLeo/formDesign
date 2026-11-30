@@ -34,6 +34,7 @@ export class UserAdminComponent implements OnInit {
   readonly filter = signal('');
   readonly updatingId = signal<string | null>(null);
   readonly userToDelete = signal<AdminUser | null>(null);
+  readonly userForDetails = signal<AdminUser | null>(null);
   readonly deleting = signal(false);
 
   ngOnInit(): void {
@@ -78,6 +79,10 @@ export class UserAdminComponent implements OnInit {
 
   isSelf(user: AdminUser): boolean {
     return user.id === this.currentUser()?.id;
+  }
+
+  showUserDetails(user: AdminUser): void {
+    this.userForDetails.set(user);
   }
 
   toggleRole(user: AdminUser): void {

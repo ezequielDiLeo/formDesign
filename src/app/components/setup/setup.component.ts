@@ -17,7 +17,7 @@ const matchingPasswords: ValidatorFn = (control: AbstractControl): ValidationErr
     : { passwordMismatch: true };
 
 @Component({
-  selector: 'app-setup',
+  selector: 'app-register',
   standalone: true,
   imports: [
     CommonModule,
@@ -31,7 +31,7 @@ const matchingPasswords: ValidatorFn = (control: AbstractControl): ValidationErr
   templateUrl: './setup.component.html',
   styleUrl: './setup.component.scss'
 })
-export class SetupComponent {
+export class RegisterComponent {
   private readonly fb = inject(FormBuilder);
   private readonly auth = inject(AuthService);
   private readonly feedback = inject(FeedbackService);
@@ -41,12 +41,22 @@ export class SetupComponent {
   readonly ready = signal(true);
   readonly loading = signal(false);
   readonly message = signal('');
+  readonly showPassword = signal(false);
+  readonly showConfirmPassword = signal(false);
   readonly form = this.fb.nonNullable.group({
     name: ['', [Validators.required, Validators.maxLength(100)]],
     email: ['', [Validators.required, Validators.email, Validators.maxLength(254)]],
     password: ['', [Validators.required, Validators.pattern(passwordPolicy)]],
     confirmPassword: ['', Validators.required]
   }, { validators: matchingPasswords });
+
+  togglePasswordVisibility(field: 'password' | 'confirmPassword'): void {
+    if (field === 'password') {
+      this.showPassword.update(visible => !visible);
+    } else {
+      this.showConfirmPassword.update(visible => !visible);
+    }
+  }
 
   submit(): void {
     if (this.form.invalid || this.loading()) {

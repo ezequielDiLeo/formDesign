@@ -2,11 +2,12 @@ import { Routes } from '@angular/router';
 import { adminGuard, authGuard, guestGuard } from './services/auth.guard';
 
 export const routes: Routes = [
+  { path: 'setup', redirectTo: 'registro', pathMatch: 'full' },
   {
-    path: 'setup',
+    path: 'registro',
     canActivate: [guestGuard],
     loadComponent: () => import('./components/setup/setup.component')
-      .then(module => module.SetupComponent)
+      .then(module => module.RegisterComponent)
   },
   {
     path: 'login',

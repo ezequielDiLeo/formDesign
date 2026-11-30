@@ -41,9 +41,10 @@ npm start
 The API uses a local SQLite database and includes a working two-input addition
 example on first startup. Create and test calculations from the **Cálculos**
 sidebar page; forms, configurations, images, and public form submissions are
-persisted by the API too. On first startup, visit `/setup` to create the single
-owner account; later visits require login. The production frontend expects the
-API to be reverse-proxied at `/api`.
+persisted by the API too. On first startup, visit `/registro` to create the
+single owner account; later visits require login. The development server proxies
+`/api` to `http://localhost:3000`; keep the API running on that port. The
+production frontend expects the API to be reverse-proxied at `/api`.
 
 ## 👨‍💻 Author
 **Ezequiel Di Leo**

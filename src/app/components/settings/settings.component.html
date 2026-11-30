@@ -144,10 +144,19 @@
                   <mat-label>Contraseña actual</mat-label>
                   <input
                     matInput
-                    type="password"
+                    [type]="showCurrentPassword() ? 'text' : 'password'"
                     autocomplete="current-password"
                     formControlName="currentPassword"
                   />
+                  <button
+                    mat-icon-button
+                    matSuffix
+                    type="button"
+                    [attr.aria-label]="showCurrentPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+                    (click)="togglePasswordVisibility('current')"
+                  >
+                    <mat-icon>{{ showCurrentPassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+                  </button>
                   @if (passwordForm.controls.currentPassword.hasError('required') && passwordForm.controls.currentPassword.touched) {
                     <mat-error>Ingresa tu contraseña actual.</mat-error>
                   }
@@ -158,10 +167,19 @@
                   <input
                     #pwdInput="matInput"
                     matInput
-                    type="password"
+                    [type]="showNewPassword() ? 'text' : 'password'"
                     autocomplete="new-password"
                     formControlName="newPassword"
                   />
+                  <button
+                    mat-icon-button
+                    matSuffix
+                    type="button"
+                    [attr.aria-label]="showNewPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+                    (click)="togglePasswordVisibility('new')"
+                  >
+                    <mat-icon>{{ showNewPassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+                  </button>
 
                   @if (pwdInput.focused && passwordForm.controls.newPassword.invalid) {
                     <mat-hint class="hint">
@@ -175,7 +193,21 @@
                 </mat-form-field>
                 <mat-form-field appearance="outline" subscriptSizing="dynamic">
                   <mat-label>Confirmar nueva contraseña</mat-label>
-                  <input matInput type="password" autocomplete="new-password" formControlName="confirmPassword" />
+                  <input
+                    matInput
+                    [type]="showConfirmPassword() ? 'text' : 'password'"
+                    autocomplete="new-password"
+                    formControlName="confirmPassword"
+                  />
+                  <button
+                    mat-icon-button
+                    matSuffix
+                    type="button"
+                    [attr.aria-label]="showConfirmPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+                    (click)="togglePasswordVisibility('confirm')"
+                  >
+                    <mat-icon>{{ showConfirmPassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+                  </button>
                   @if (passwordForm.hasError('passwordMismatch') && passwordForm.controls.confirmPassword.touched) {
                     <mat-error>Las contraseñas no coinciden.</mat-error>
                   }

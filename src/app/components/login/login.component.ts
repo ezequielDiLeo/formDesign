@@ -41,6 +41,7 @@ export class LoginComponent {
   readonly copiedField = signal<'email' | 'password' | null>(null);
   readonly loading = signal(false);
   readonly message = signal('');
+  readonly showPassword = signal(false);
   readonly form = this.fb.nonNullable.group({
     email: ['', [Validators.required, Validators.email]],
     password: ['', Validators.required]
@@ -60,6 +61,10 @@ export class LoginComponent {
       password: this.demoCredentials.password
     });
     this.form.markAsDirty();
+  }
+
+  togglePasswordVisibility(): void {
+    this.showPassword.update(visible => !visible);
   }
 
   copyCredential(field: 'email' | 'password'): void {
