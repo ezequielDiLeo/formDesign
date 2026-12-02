@@ -158,7 +158,7 @@
   }
 
   @if (userForDetails(); as selectedUser) {
-    <div class="dialog-backdrop" (click)="userForDetails.set(null)">
+    <div class="dialog-backdrop" (click)="closeUserDetails()">
       <section
         class="confirm-dialog access-dialog"
         role="dialog"
@@ -167,21 +167,35 @@
         (click)="$event.stopPropagation()"
       >
         <span class="dialog-icon"><mat-icon>devices</mat-icon></span>
-        <h2 id="access-title">Accesos de {{ selectedUser.name }}</h2>
-        <p><strong>{{ selectedUser.email }}</strong> · {{ selectedUser.loginCount }} ingresos registrados</p>
-        @if (selectedUser.lastLoginAt) {
-          <dl class="access-details">
-            <div><dt>Último ingreso</dt><dd>{{ selectedUser.lastLoginAt | date:'dd/MM/yyyy HH:mm' }}</dd></div>
-            <div><dt>Dispositivo / PC</dt><dd>{{ selectedUser.lastLoginDevice || 'No disponible' }}</dd></div>
-            <div><dt>Ubicación</dt><dd>{{ selectedUser.lastLoginLocation || 'No disponible' }}</dd></div>
-            <div><dt>IP</dt><dd>{{ selectedUser.lastLoginIp || 'No disponible' }}</dd></div>
-          </dl>
-          <p class="history-notice">El sistema conserva solo el último acceso; no hay historial de todos los dispositivos en los datos disponibles.</p>
+        <h2 id="access-title">Historial de accesos de {{ selectedUser.name }}</h2>
+        <p><strong>{{ selectedUser.email }}</strong></p>
+        @if (accessHistoryLoading()) {
+          <p role="status">Cargando historial completo…</p>
+        } @else if (accessHistoryError()) {
+          <p class="history-error" role="alert">{{ accessHistoryError() }}</p>
+        } @else if (accessHistory().length > 0) {
+          <div class="access-history" aria-label="Historial completo de accesos">
+            @for (access of accessHistory(); track access.id) {
+              <article class="access-entry">
+                <strong>{{ access.occurredAt | date:'dd/MM/yyyy HH:mm:ss' }}</strong>
+                <dl>
+                  <div><dt>Dispositivo / PC</dt><dd>{{ access.device || 'No disponible' }}</dd></div>
+                  <div><dt>Ubicación</dt><dd>{{ access.location || 'No disponible' }}</dd></div>
+                  <div><dt>IP</dt><dd>{{ access.ip || 'No disponible' }}</dd></div>
+                </dl>
+              </article>
+            }
+          </div>
+          @if (selectedUser.loginCount > accessHistory().length) {
+            <p class="history-notice">
+              Antes de habilitar el historial detallado solo se guardaba el último acceso. Esos ingresos anteriores no se pueden reconstruir.
+            </p>
+          }
         } @else {
           <p>Este usuario todavía no registra ingresos.</p>
         }
         <div class="dialog-actions">
-          <button mat-flat-button color="primary" type="button" (click)="userForDetails.set(null)">Cerrar</button>
+          <button mat-flat-button color="primary" type="button" (click)="closeUserDetails()">Cerrar</button>
         </div>
       </section>
     </div>

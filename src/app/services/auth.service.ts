@@ -23,6 +23,14 @@ export interface AdminUser extends AuthUser {
   updatedAt: string;
 }
 
+export interface LoginEvent {
+  id: string;
+  occurredAt: string;
+  ip: string;
+  location: string;
+  device: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly http = inject(HttpClient);
@@ -92,6 +100,12 @@ export class AuthService {
       params['filter'] = filter.trim();
     }
     return this.http.get<{ data: AdminUser[]; total: number }>(`${this.apiUrl}/admin/users`, { params });
+  }
+
+  getUserAccessHistory(id: string): Observable<{ data: LoginEvent[] }> {
+    return this.http.get<{ data: LoginEvent[] }>(
+      `${this.apiUrl}/admin/users/${encodeURIComponent(id)}/access-history`
+    );
   }
 
   updateUser(id: string, payload: { role?: UserRole; active?: boolean }): Observable<{ user: AdminUser }> {

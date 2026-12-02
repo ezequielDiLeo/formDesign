@@ -6,7 +6,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { AdminUser, AuthService, UserRole } from '../../services/auth.service';
+import { AdminUser, AuthService, LoginEvent, UserRole } from '../../services/auth.service';
 import { FeedbackService } from '../../services/feedback.service';
 
 @Component({
@@ -35,6 +35,9 @@ export class UserAdminComponent implements OnInit {
   readonly updatingId = signal<string | null>(null);
   readonly userToDelete = signal<AdminUser | null>(null);
   readonly userForDetails = signal<AdminUser | null>(null);
+  readonly accessHistory = signal<LoginEvent[]>([]);
+  readonly accessHistoryLoading = signal(false);
+  readonly accessHistoryError = signal<string | null>(null);
   readonly deleting = signal(false);
 
   ngOnInit(): void {
@@ -83,6 +86,35 @@ export class UserAdminComponent implements OnInit {
 
   showUserDetails(user: AdminUser): void {
     this.userForDetails.set(user);
+    this.accessHistory.set([]);
+    this.accessHistoryError.set(null);
+    this.accessHistoryLoading.set(true);
+
+    this.auth.getUserAccessHistory(user.id).subscribe({
+      next: ({ data }) => {
+        if (this.userForDetails()?.id !== user.id) {
+          return;
+        }
+        this.accessHistory.set(data);
+        this.accessHistoryLoading.set(false);
+      },
+      error: error => {
+        if (this.userForDetails()?.id !== user.id) {
+          return;
+        }
+        this.accessHistoryError.set(
+          this.feedback.errorMessage(error, 'No se pudo cargar el historial de accesos.')
+        );
+        this.accessHistoryLoading.set(false);
+      }
+    });
+  }
+
+  closeUserDetails(): void {
+    this.userForDetails.set(null);
+    this.accessHistory.set([]);
+    this.accessHistoryError.set(null);
+    this.accessHistoryLoading.set(false);
   }
 
   toggleRole(user: AdminUser): void {

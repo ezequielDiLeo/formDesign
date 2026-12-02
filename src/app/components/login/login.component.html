@@ -27,14 +27,14 @@
           formControlName="password"
         />
         <button
-          matSuffix
-          type="button"
-          class="password-pill-btn"
-          [attr.aria-label]="showPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
-          (click)="togglePasswordVisibility()"
-        >
-          <mat-icon>{{ showPassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
-        </button>
+            mat-icon-button
+            matSuffix
+            type="button"
+            [attr.aria-label]="showPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+            (click)="togglePasswordVisibility()"
+          >
+            <mat-icon>{{ showPassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
       </mat-form-field>
 
       <button mat-flat-button color="primary" type="submit" [disabled]="loading()">

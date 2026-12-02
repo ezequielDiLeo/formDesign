@@ -54,6 +54,8 @@
         width: 30px;
         height: 30px;
         min-width: 30px;
+        display: grid;
+        place-items: center;
         border-radius: 9px;
 
         background: linear-gradient(
@@ -66,6 +68,14 @@
 
         margin-right: 12px;
         flex-shrink: 0;
+
+        mat-icon {
+          width: 18px;
+          height: 18px;
+          color: #fff;
+          font-size: 18px;
+          line-height: 18px;
+        }
       }
 
       h2 {

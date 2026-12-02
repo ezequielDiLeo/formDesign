@@ -46,6 +46,14 @@ single owner account; later visits require login. The development server proxies
 `/api` to `http://localhost:3000`; keep the API running on that port. The
 production frontend expects the API to be reverse-proxied at `/api`.
 
+The SQLite database is local to the API clone and ignored by Git; cloning the
+project creates a separate, empty database. The published frontend routes `/api`
+to the Render API, so local changes/data do not affect production. The Render
+service needs persistent storage for its SQLite file (for example, a disk
+mounted at `/var/data` with `DATABASE_PATH=/var/data/form-design.sqlite`), or
+deploys/restarts may start with an empty database. Do not add the ignored
+database files to Git.
+
 ## 👨‍💻 Author
 **Ezequiel Di Leo**
 * **Portfolio:** [ezequieldileo.vercel.app](https://ezequieldileo.vercel.app)

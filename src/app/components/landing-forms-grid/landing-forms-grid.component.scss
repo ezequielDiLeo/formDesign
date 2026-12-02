@@ -88,6 +88,7 @@ th {
   background: var(--app-background);
   color: var(--app-muted);
   font-weight: 650;
+  letter-spacing: 0.015em;
   white-space: nowrap;
 }
 
@@ -103,6 +104,10 @@ tr.mat-mdc-row {
 
 tr.mat-mdc-row:hover {
   background: var(--app-hover);
+}
+
+.table-wrapper tr.mat-mdc-row {
+  transition: background-color 160ms ease;
 }
 
 .sortable-header {
@@ -229,7 +234,90 @@ mat-paginator {
     padding: 20px 12px 32px;
   }
 
-  .table-wrapper table {
-    min-width: 600px;
+  .table-wrapper {
+    overflow: visible;
+  }
+
+  .table-wrapper table.mat-mdc-table {
+    display: block;
+    min-width: 0;
+  }
+
+  .table-wrapper .mat-mdc-header-row {
+    display: none;
+  }
+
+  .table-wrapper .mdc-data-table__content {
+    display: grid;
+    gap: 12px;
+    padding: 12px;
+  }
+
+  .table-wrapper tr.mat-mdc-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 12px;
+    padding: 7px 12px;
+    overflow: hidden;
+    border: 1px solid var(--app-border);
+    border-radius: 14px;
+    background: var(--app-surface);
+    box-shadow: 0 5px 16px rgb(23 32 51 / 4%);
+  }
+
+  .table-wrapper td.mat-mdc-cell {
+    display: flex;
+    min-width: 0;
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 4px;
+    padding: 8px 0;
+    border: 0;
+    white-space: normal;
+  }
+
+  .table-wrapper td.mat-mdc-cell::before {
+    content: attr(data-label);
+    color: var(--app-muted);
+    font-size: 10px;
+    font-weight: 650;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .table-wrapper td[data-label="Formulario"] {
+    grid-column: 1 / -1;
+    padding-bottom: 9px;
+    border-bottom: 1px solid var(--app-border);
+  }
+
+  .table-wrapper td[data-label="Formulario"]::before {
+    content: none;
+  }
+
+  .table-wrapper td[data-label="Acciones"] {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+    gap: 2px;
+    margin-top: 3px;
+    padding-top: 6px;
+    border-top: 1px solid var(--app-border);
+  }
+
+  .table-wrapper td[data-label="Acciones"]::before {
+    margin-right: auto;
+  }
+
+  .table-wrapper .calculation-chip {
+    max-width: 100%;
+  }
+
+  .table-wrapper .cell-muted {
+    overflow-wrap: anywhere;
+  }
+
+  .table-wrapper .actions-cell {
+    min-width: 0;
   }
 }

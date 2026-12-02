@@ -19,7 +19,7 @@ export class SideBarComponent implements OnInit {
   private readonly router = inject(Router);
 
   readonly isAdmin = this.auth.isAdmin;
-  collapsed = signal(true);
+  collapsed = signal(false);
   loggingOut = signal(false);
 
   ngOnInit(): void {

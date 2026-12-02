@@ -1,11 +1,17 @@
 <aside class="sidebar" [class.collapsed]="collapsed()">
   <div class="sidebar-brand">
     <div class="brand-left">
-      <div class="logo"></div>
+      <div class="logo"><mat-icon>dynamic_form</mat-icon></div>
       <h2 class="text-hide">FormFlow</h2>
     </div>
 
-    <button class="toggle-btn" (click)="toggleSidebar()">
+    <button
+      class="toggle-btn"
+      type="button"
+      [attr.aria-label]="collapsed() ? 'Expandir menú' : 'Contraer menú'"
+      [attr.aria-expanded]="!collapsed()"
+      (click)="toggleSidebar()"
+    >
       <mat-icon>{{ collapsed() ? 'menu' : 'menu_open' }}</mat-icon>
     </button>
   </div>
